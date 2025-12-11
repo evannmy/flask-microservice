@@ -3,161 +3,189 @@ import json, requests
 
 app = Flask(__name__)
 
+# --- KONFIGURASI SERVER ---
+# Base URL bersih tanpa path tambahan
+SERVERS = {
+    'MS1': "http://localhost:5051", 
+    'MS2': "http://localhost:5052",
+    'MS3': "http://localhost:5053"
+}
+
 @app.route('/')
 def masukkeindeks():
-    alamatserver_ms1_dba = "http://localhost:5051/cars"
-    datas_dba = requests.get(alamatserver_ms1_dba)
-    rows_dba = json.loads(datas_dba.text)
-
-    alamatserver_ms3_dbb = "http://localhost:5053/cars"
-    datas_dbb = requests.get(alamatserver_ms3_dbb)
-    rows_dbb = json.loads(datas_dbb.text)
-
-    return render_template('index.html', rows_dba=rows_dba,  rows_dbb=rows_dbb)
-
-@app.route('/ms1')
-def ms1():
-    servermana='MS1'
-    alamatserver = "http://localhost:5051/cars"
-    datas = requests.get(alamatserver)
-    rows = json.loads(datas.text)
-    return render_template('indexms.html', rows=rows,  servermana=servermana, DB='DB-A')
-
-@app.route('/ms2')
-def ms2():
-    servermana='MS2'
-    alamatserver = "http://localhost:5052/cars"
-    datas = requests.get(alamatserver)
-    rows = json.loads(datas.text)
-    return render_template('indexms.html', rows=rows,  servermana=servermana, DB='DB-A')
+    # Mengambil data untuk Dashboard (MS1 & MS3)
+    rows_dba = []
+    rows_dbb = []
     
+    try:
+        # Request ke Endpoint List (/cars)
+        req_ms1 = requests.get(SERVERS['MS1'] + '/cars')
+        if req_ms1.status_code == 200:
+            rows_dba = req_ms1.json()
+    except:
+        pass 
 
-@app.route('/ms3')
-def ms3():
-    servermana='MS3'
-    alamatserver = "http://localhost:5053/cars"
-    datas = requests.get(alamatserver)
-    rows = json.loads(datas.text)
-    return render_template('indexms.html',  rows=rows,servermana=servermana, DB='DB-B')
+    try:
+        req_ms3 = requests.get(SERVERS['MS3'] + '/cars')
+        if req_ms3.status_code == 200:
+            rows_dbb = req_ms3.json()
+    except:
+        pass
 
+    return render_template('index.html', rows_dba=rows_dba, rows_dbb=rows_dbb)
+
+# --- CREATE FEATURES ---
 @app.route('/createcar/<ms>')
 def createcar(ms):
+    return render_template('createcar.html', servermana=ms)
+
+@app.route('/savecar', methods=['POST'])
+def savecar():
+    ms = request.form['servermana']
+    
+    data = {
+        "carname": request.form['carName'],
+        "carbrand": request.form['carBrand'], 
+        "carmodel": request.form['carModel'],
+        "carprice": request.form['carPrice'], 
+        "description": f"Input from APPX to {ms}"
+    }
+    
+    # URL: http://localhost:5051/cars
+    url = SERVERS.get(ms) + "/cars" 
+    headers = {'Content-Type': 'application/json'}
+    
     try:
-        return render_template('createcar.html', servermana=ms)
+        requests.post(url, data=json.dumps(data), headers=headers)
     except:
-        ms = 'MS1'
-        return render_template('createcar.html', servermana=ms)
-@app.route('/createcarsave_ms1', methods=['GET','POST'])
-def createcarsave_ms1():
-    fName = request.form['carName']
-    fBrand = request.form['carBrand']
-    fModel = request.form['carModel']
-    fPrice = request.form['carPrice']
-    fdesc = "input from appx to MS1"
-
-    datacar = {
-        "carname" : fName,
-        "carbrand" : fBrand, 
-        "carmodel" : fModel,
-        "carprice" : fPrice,
-        "description":fdesc
-    }
+        print(f"Gagal menyimpan ke {ms}")
     
-    datacar_json = json.dumps(datacar)
+    return redirect(url_for('readcar', ms=ms))
 
-    alamatserver = "http://localhost:5051/cars/"
-    
-    headers = {'Content-Type':'application/json', 'Accept':'text/plain'}
-
-    kirimdata = requests.post(alamatserver, data=datacar_json, headers=headers)
-
-    return redirect(url_for('ms1'))
-
-@app.route('/createcarsave_ms2', methods=['GET','POST'])
-def createcarsave_ms2():
-    fName = request.form['carName']
-    fBrand = request.form['carBrand']
-    fModel = request.form['carModel']
-    fPrice = request.form['carPrice']
-    fdesc = "input from appx to MS2"
-
-    datacar = {
-        "carname" : fName,
-        "carbrand" : fBrand, 
-        "carmodel" : fModel,
-        "carprice" : fPrice,
-        "description":fdesc
-    }
-    
-    datacar_json = json.dumps(datacar)
-
-    alamatserver = "http://localhost:5052/cars/"
-    
-    headers = {'Content-Type':'application/json', 'Accept':'text/plain'}
-
-    kirimdata = requests.post(alamatserver, data=datacar_json, headers=headers)
-
-    return redirect(url_for('ms2'))
-
-
-@app.route('/createcarsave_ms3', methods=['GET','POST'])
-def createcarsave_ms3():
-    fName = request.form['carName']
-    fBrand = request.form['carBrand']
-    fModel = request.form['carModel']
-    fPrice = request.form['carPrice']
-    fdesc = "input from appx to MS3"
-
-    datacar = {
-        "carname" : fName,
-        "carbrand" : fBrand, 
-        "carmodel" : fModel,
-        "carprice" : fPrice,
-        "description":fdesc
-    }
-    
-    datacar_json = json.dumps(datacar)
-
-    alamatserver = "http://localhost:5053/cars/"
-    
-    headers = {'Content-Type':'application/json', 'Accept':'text/plain'}
-
-    kirimdata = requests.post(alamatserver, data=datacar_json, headers=headers)
-
-    return redirect(url_for('ms3'))
-
-
+# --- READ FEATURES ---
 @app.route('/readcar/<ms>')
 def readcar(ms):
-    if ms in ['MS1','MS2']:
-        alamatserver = "http://localhost:5051/cars"
-        datas = requests.get(alamatserver)
-        rows = json.loads(datas.text)
+    url = SERVERS.get(ms) + "/cars"
+    rows = []
+    
+    if url:
+        try:
+            response = requests.get(url)
+            if response.status_code == 200:
+                rows = response.json()
+        except:
+            print(f"Error: Gagal koneksi ke {ms}")
 
-        return render_template('readcar.html', rows=rows, servermana=ms, DB='DB-A')
+    nama_db = 'DB-B' if ms == 'MS3' else 'DB-A'
+    return render_template('readcar.html', rows=rows, servermana=ms, DB=nama_db)
 
-    elif ms in ['MS3']:
-        alamatserver = "http://localhost:5053/cars"
-        datas = requests.get(alamatserver)
-        rows = json.loads(datas.text)
-        return render_template('readcar.html', rows=rows, servermana=ms, DB='DB-B')
+# --- SEARCH FEATURES (Tetap Menggunakan Keyword) ---
+@app.route('/searchcar/<ms>', methods=['GET', 'POST'])
+def searchcar(ms):
+    rows = []
+    keyword = ""
+    
+    if request.method == 'POST':
+        keyword = request.form['keyword']
+        # URL: http://localhost:5051/search/avanza
+        url = f"{SERVERS.get(ms)}/search/{keyword}"
+        try:
+            req = requests.get(url)
+            if req.status_code == 200:
+                rows = req.json()
+        except:
+            rows = []
 
-@app.route('/updatecar')
-def updatecar():
-    return render_template('updatecar.html')
+    return render_template('searchcar.html', rows=rows, servermana=ms, keyword=keyword)
 
-@app.route('/deletecar')
-def deletecar():
-    return render_template('deletecar.html')
+# --- UPDATE FEATURES (PERUBAHAN UTAMA: LIST LANGSUNG) ---
+@app.route('/updatecar/<ms>')
+def updatecar(ms):
+    # Langsung ambil semua data (sama seperti Read)
+    url = SERVERS.get(ms) + "/cars"
+    rows = []
+    
+    try:
+        response = requests.get(url)
+        if response.status_code == 200:
+            rows = response.json()
+    except:
+        rows = []
 
-@app.route('/searchcar')
-def searchcar():
-    return render_template('searchcar.html')
+    # Render halaman updatecar.html yang baru (berisi tabel)
+    return render_template('updatecar.html', rows=rows, servermana=ms)
 
+# Route Membuka Form Edit
+@app.route('/form_update/<ms>/<id>')
+def form_update(ms, id):
+    # Ambil data spesifik untuk mengisi form
+    # Kita ambil semua lalu filter (untuk kompatibilitas maksimal)
+    url = SERVERS.get(ms) + "/cars"
+    target_car = None
+    try:
+        response = requests.get(url)
+        all_data = response.json()
+        # Mencari ID yang cocok
+        target_car = next((item for item in all_data if str(item["id"]) == str(id)), None)
+    except:
+        target_car = None
+            
+    return render_template('form_update.html', row=target_car, servermana=ms)
+
+# Route Simpan Perubahan
+@app.route('/save_update', methods=['POST'])
+def save_update():
+    ms = request.form['servermana']
+    id = request.form['id']
+    
+    data = {
+        "carname": request.form['carName'],
+        "carbrand": request.form['carBrand'], 
+        "carmodel": request.form['carModel'],
+        "carprice": request.form['carPrice'], 
+        "description": request.form['description']
+    }
+
+    # URL: http://localhost:5051/cars/1
+    url = f"{SERVERS.get(ms)}/cars/{id}"
+    headers = {'Content-Type': 'application/json'}
+    
+    try:
+        requests.put(url, data=json.dumps(data), headers=headers)
+    except:
+        print("Gagal update")
+    
+    # Kembali ke menu Update agar user bisa edit yang lain jika mau
+    return redirect(url_for('updatecar', ms=ms))
+
+# --- DELETE FEATURES (PERUBAHAN UTAMA: LIST LANGSUNG) ---
+@app.route('/deletecar/<ms>')
+def deletecar(ms):
+    # Langsung ambil semua data
+    url = SERVERS.get(ms) + "/cars"
+    rows = []
+    
+    try:
+        response = requests.get(url)
+        if response.status_code == 200:
+            rows = response.json()
+    except:
+        rows = []
+
+    return render_template('deletecar.html', rows=rows, servermana=ms)
+
+# Route Eksekusi Delete
+@app.route('/delete_confirmation/<ms>/<id>', methods=['GET'])
+def delete_confirmation(ms, id):
+    # URL: http://localhost:5051/delete/1
+    url_backend = f"{SERVERS.get(ms)}/delete/{id}"
+    try:
+        requests.delete(url_backend)
+    except Exception as e:
+        print(f"Gagal delete: {e}")
+
+    # Kembali ke menu Delete agar list ter-refresh (data hilang)
+    return redirect(url_for('deletecar', ms=ms))
 
 if __name__ == '__main__':
-    
-    app.run(
-        host = '0.0.0.0',
-        debug = 'True'
-        )
+    app.run(host='0.0.0.0', debug=True, port=5001)

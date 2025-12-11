@@ -1,46 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>Microservice | Car Project</title>
 
-    <meta name="description" content="Source code generated using layoutit.com">
-    <meta name="author" content="LayoutIt!">
+    <meta
+      name="description"
+      content="Source code generated using layoutit.com"
+    />
+    <meta name="author" content="LayoutIt!" />
 
-    <link href="../static/css/bootstrap.min.css" rel="stylesheet">
-    <link href="../static/css/style.css" rel="stylesheet">
-
+    <link href="../static/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="../static/css/style.css" rel="stylesheet" />
   </head>
   <body>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-md-12">
+          <h1>Microservice {{servermana}} | Search Car</h1>
 
-  <div class="container-fluid">
-        <div class="row">
-            <div class="col-md-12">
-                <h1>Microservice | Car Project</h1>
-                <h3>Demo:
-                        <a href="{{url_for('createcar',ms=servermana)}}">Create</a>
-                        /
-                        <a href="{{url_for('readcar',ms=servermana)}}">Read</a>
-                        /
-                        <a href="{{url_for('updatecar')}}">Update</a>
-                        /
-                        <a href="{{url_for('deletecar')}}">Delete</a>
-                        /
-                        <a href="{{url_for('searchcar')}}">Search</a>
-                </h3> 
-            </div>
+          <h3>
+            Demo: <a href="{{url_for('createcar', ms=servermana)}}">Create</a> /
+            <a href="{{url_for('readcar', ms=servermana)}}">Read</a> /
+            <a href="{{url_for('updatecar', ms=servermana)}}">Update</a> /
+            <a href="{{url_for('deletecar', ms=servermana)}}">Delete</a> /
+            <a href="{{url_for('searchcar', ms=servermana)}}">Search</a>
+          </h3>
         </div>
-        <div class="row">
-            <div class="col-md-12">
-                <h4>Search Car Data</h4>
-                <p>Silahkan diteruskan ... </p>
+      </div>
+      <br />
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="panel panel-default">
+            <div class="panel-body">
+              <form
+                action="{{ url_for('searchcar', ms=servermana) }}"
+                method="POST"
+              >
+                <div class="form-group">
+                  <label>Kata Kunci (Nama/Brand/Model):</label>
+                  <input
+                    type="text"
+                    name="keyword"
+                    class="form-control"
+                    value="{{ keyword }}"
+                    placeholder="Cari di {{ servermana }}..."
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary">Cari Data</button>
+              </form>
             </div>
-            
+          </div>
         </div>
-  </div>
+      </div>
+
+      {% if keyword %}
+      <div class="row">
+        <div class="col-md-12">
+          <h4>Hasil Pencarian "{{ keyword }}"</h4>
+          <table class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>Price</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for data in rows %}
+              <tr>
+                <td>{{ data.id }}</td>
+                <td>{{ data.carname }}</td>
+                <td>{{ data.carbrand }}</td>
+                <td>{{ data.carmodel }}</td>
+                <td>{{ data.carprice }}</td>
+                <td>{{ data.description }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="text-center">Data tidak ditemukan.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </div>
     <script src="../static/js/jquery.min.js"></script>
     <script src="../static/js/bootstrap.min.js"></script>
     <script src="../static/js/scripts.js"></script>

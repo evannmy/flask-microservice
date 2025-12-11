@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edit Data</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/static/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-md-12">
+          <h1>Microservice {{servermana}} | Edit Data</h1>
+
+          <h3>
+            Demo: <a href="{{url_for('createcar', ms=servermana)}}">Create</a> /
+            <a href="{{url_for('readcar', ms=servermana)}}">Read</a> /
+            <a href="{{url_for('updatecar', ms=servermana)}}">Update</a> /
+            <a href="{{url_for('deletecar', ms=servermana)}}">Delete</a> /
+            <a href="{{url_for('searchcar', ms=servermana)}}">Search</a>
+          </h3>
+        </div>
+      </div>
+      <br />
+
+      <div class="row">
+        <div class="col-md-8">
+          <div class="panel panel-warning">
+            <div class="panel-heading">
+              <h3 class="panel-title">Form Perubahan Data</h3>
+            </div>
+            <div class="panel-body">
+              <form
+                role="form"
+                action="{{ url_for('save_update') }}"
+                method="POST"
+              >
+                <input
+                  type="hidden"
+                  name="servermana"
+                  value="{{ servermana }}"
+                />
+                <input type="hidden" name="id" value="{{ row.id }}" />
+
+                <div class="form-group">
+                  <label>Car Name</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="carName"
+                    value="{{ row.carname }}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Car Brand</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="carBrand"
+                    value="{{ row.carbrand }}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Car Model</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="carModel"
+                    value="{{ row.carmodel }}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Car Price</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="carPrice"
+                    value="{{ row.carprice }}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Description</label>
+                  <textarea class="form-control" name="description" rows="3">
+{{ row.description }}</textarea
+                  >
+                </div>
+
+                <button type="submit" class="btn btn-warning">
+                  Simpan Perubahan
+                </button>
+                <a
+                  href="{{ url_for('updatecar', ms=servermana) }}"
+                  class="btn btn-default"
+                  >Batal</a
+                >
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
